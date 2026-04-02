@@ -205,6 +205,7 @@ func dumpRemoteDB(ctx context.Context, cfg *config.Config, dumpPath string, even
 			return fmt.Errorf("ssh start: %w", err)
 		}
 
+		var stderrLines []string
 		var wg sync.WaitGroup
 		if stderrPipe != nil {
 			wg.Add(1)
@@ -212,12 +213,17 @@ func dumpRemoteDB(ctx context.Context, cfg *config.Config, dumpPath string, even
 				defer wg.Done()
 				sc := bufio.NewScanner(stderrPipe)
 				for sc.Scan() {
-					log("  " + sc.Text())
+					line := sc.Text()
+					stderrLines = append(stderrLines, line)
+					log("  " + line)
 				}
 			}()
 		}
 		err = cmd.Wait()
 		wg.Wait()
+		if err != nil && len(stderrLines) > 0 {
+			return fmt.Errorf("%w\n%s", err, strings.Join(stderrLines, "\n"))
+		}
 		return err
 	})
 }
