@@ -12,7 +12,6 @@ set -e
 
 # ── Config ───────────────────────────────────────────────────────────────────
 GITHUB_REPO="https://github.com/CarlosRGL/sitesync"
-GITLAB_REPO="https://gitlab.quai13.net/teamtreize/sitesync"
 BINARY="sitesync"
 INSTALL_DIR="${INSTALL_DIR:-$HOME/bin}"
 LATEST_TAG=""
@@ -140,8 +139,7 @@ get_binary() {
 build_from_source() {
     TMPDIR_SRC=$(mktemp -d)
     info "Cloning repository..."
-    git clone --depth 1 "${GITLAB_REPO}.git" "$TMPDIR_SRC" 2>/dev/null || \
-        git clone --depth 1 "ssh://git@gitlab.quai13.net:2221/teamtreize/sitesync.git" "$TMPDIR_SRC"
+    git clone --depth 1 "${GITHUB_REPO}.git" "$TMPDIR_SRC"
 
     cd "$TMPDIR_SRC"
     TMPFILE=$(mktemp)
